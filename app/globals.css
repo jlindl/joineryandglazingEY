@@ -1,26 +1,244 @@
 @import "tailwindcss";
 
+/* ─── Design tokens ──────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --oxide: #8B3A1E;
+  --oxide-deep: #5C2410;
+  --ink: #1A1714;
+  --graphite: #3A332D;
+  --bone: #F5EFE6;
+  --paper: #FBF7F0;
+  --brass: #B8924A;
+  --shadow: rgba(26, 23, 20, 0.10);
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-expo-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --header-h: 72px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-oxide: var(--oxide);
+  --color-oxide-deep: var(--oxide-deep);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-bone: var(--bone);
+  --color-paper: var(--paper);
+  --color-brass: var(--brass);
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-body: var(--font-inter), "Inter", Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: auto; /* Lenis owns smooth scroll */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* On-brand focus ring — replaces browser default */
+*:focus-visible {
+  outline: 2px solid var(--oxide);
+  outline-offset: 3px;
+}
+
+/* ─── Scroll progress bar ────────────────────────────────────────── */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--oxide);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 999;
+  pointer-events: none;
+}
+
+/* ─── Scroll cue brass line ──────────────────────────────────────── */
+@keyframes scroll-draw {
+  0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+  60%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  61%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0.3; }
+}
+
+.scroll-cue-line {
+  width: 1px;
+  height: 48px;
+  background: var(--brass);
+  animation: scroll-draw 2.2s var(--ease-expo-out) infinite;
+}
+
+/* ─── Service cards ──────────────────────────────────────────────── */
+.service-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(58, 51, 45, 0.12);
+  transition: border-color 220ms ease,
+              transform 220ms var(--ease-expo-out),
+              box-shadow 220ms ease;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--oxide);
+  box-shadow: 0 16px 40px var(--shadow);
+}
+
+.service-card .card-arrow {
+  transform: translateX(-16px);
+  opacity: 0;
+  transition: transform 300ms var(--ease-expo-out), opacity 200ms ease;
+}
+
+.service-card:hover .card-arrow {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* Oxide curtain wipe (GSAP drives scaleX 1 → 0) */
+.service-card-curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--oxide);
+  transform-origin: right;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ─── Process section ────────────────────────────────────────────── */
+.step-number {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 12vw, 140px);
+  font-weight: 600;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--oxide);
+  transition: color 450ms var(--ease-expo-out),
+              -webkit-text-stroke-color 300ms ease;
+  user-select: none;
+}
+
+.step-number.active {
+  color: var(--oxide);
+  -webkit-text-stroke-color: transparent;
+}
+
+.process-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--brass);
+}
+
+.process-rail-dot {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brass);
+  transition: top 450ms var(--ease-expo-out);
+}
+
+/* ─── Testimonials ───────────────────────────────────────────────── */
+.testimonial-rule {
+  height: 1px;
+  background: var(--oxide);
+  width: 0;
+}
+
+/* ─── Floating label inputs ──────────────────────────────────────── */
+.field-wrap {
+  position: relative;
+}
+
+.field-wrap input,
+.field-wrap textarea {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid rgba(58, 51, 45, 0.18);
+  padding: 22px 16px 8px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--ink);
+  transition: border-color 200ms ease;
+  outline: none;
+  appearance: none;
+  border-radius: 0;
+}
+
+.field-wrap textarea {
+  resize: vertical;
+  min-height: 130px;
+  padding-top: 24px;
+}
+
+.field-wrap input:focus,
+.field-wrap textarea:focus {
+  border-color: var(--oxide);
+}
+
+.field-wrap label {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: var(--graphite);
+  pointer-events: none;
+  transition: top 140ms ease, transform 140ms ease, font-size 140ms ease, color 140ms ease;
+}
+
+.field-wrap textarea ~ label {
+  top: 22px;
+  transform: none;
+}
+
+.field-wrap input:focus ~ label,
+.field-wrap input:not(:placeholder-shown) ~ label {
+  top: 9px;
+  transform: none;
+  font-size: 10px;
+  color: var(--oxide);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.field-wrap textarea:focus ~ label,
+.field-wrap textarea:not(:placeholder-shown) ~ label {
+  top: 7px;
+  font-size: 10px;
+  color: var(--oxide);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ─── Magnetic CTA ───────────────────────────────────────────────── */
+.magnetic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-line   { animation: none; opacity: 0.5; }
+  .service-card      { transition: none; }
+  .service-card-curtain { display: none; }
+  #scroll-progress   { transition: none; }
+  .step-number       { transition: none; }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
